@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251d">
+<title>Christmas Gift Calculator 🎄</title>
+<style>
+:root{--bg:#f6f4ef;--ink:#18251f;--muted:#6c776f;--green:#174b37;--red:#b83e43;--gold:#d6a84f;--card:#fff;--line:#e8e6df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#10251d,#1c5b40);color:white;padding:42px 20px 56px;text-align:center}
+header .tree{font-size:38px}header h1{font-family:Georgia,serif;font-size:clamp(34px,7vw,54px);margin:8px 0}header p{color:#dce9df;margin:0}
+.wrap{max-width:760px;margin:-28px auto 50px;padding:0 16px}.card{background:var(--card);border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:0 8px 30px #17251b0d}
+.progress{height:7px;background:#e9eee9;border-radius:20px;overflow:hidden;margin:10px 0 22px}.progress span{display:block;height:100%;background:var(--gold);width:0;transition:.25s}
+.kicker{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h2{font-family:Georgia,serif;font-size:27px;margin:7px 0 6px} .sub{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.field{margin:20px 0}.field label,.question{display:block;font-weight:700;margin-bottom:9px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff;color:var(--ink)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.choice{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:14px;background:white;transition:.15s}
+.choice:has(input:checked){border-color:var(--green);background:#edf5ef;color:var(--green);font-weight:750}
+.choice input{accent-color:var(--green);margin-right:5px}
+.range-line{display:flex;justify-content:space-between;align-items:center;gap:12px}.value{font-weight:800;color:var(--green);font-size:19px}
+input[type=range]{width:100%;accent-color:var(--green);margin:12px 0}
+.nav{display:flex;gap:10px;margin-top:24px}.btn{border:0;border-radius:12px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--green);color:white;flex:1}.secondary{background:#edf0eb;color:var(--ink)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.error{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+.result{text-align:center}.score{font-size:58px;font-weight:900;color:var(--green);font-family:Georgia,serif}.amount{font-size:42px;font-weight:900;color:var(--green)}
+.resultbox{background:#f0f5f0;border-radius:16px;padding:18px;margin:18px 0;text-align:left}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{background:#e7eee7;padding:8px 11px;border-radius:30px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 35px}
+.hidden{display:none!important}
+@media(max-width:520px){.card{padding:19px}.nav .btn{padding:13px 15px}}
+</style>
+</head>
+<body>
+<header><div class="tree">🎄 ✨ 🎁</div><h1>Christmas Gift Calculator</h1><p>Find out what they deserve — and what gift fits your budget.</p></header>
+<main class="wrap">
+<section class="card" id="quiz">
+<div class="kicker" id="stepLabel">Step 1 of 5</div><div class="progress"><span id="bar"></span></div>
+<div id="stepContent"></div>
+<div class="error" id="error"></div>
+<div class="nav"><button class="btn secondary" id="back" type="button">Back</button><button class="btn primary" id="next" type="button">Next →</button></div>
+</section>
+<section class="card result hidden" id="results"></section>
+<footer>Made for festive giving · Your answers stay in this browser.</footer>
+</main>
+<script>
+const steps = [
+{title:"Who are we buying for?",desc:"First, tell us a little about the lucky person.",fields:[
+{id:"name",q:"What's their name?",type:"text",placeholder:"e.g. Alex",required:true},
+{id:"relationship",q:"How are you related?",type:"radio",options:["Best friend","Friend","Parent","Brother or sister","Other family","Partner","Other"]},
+{id:"age",q:"How old are they?",type:"number",placeholder:"Their age"}
+]},
+{title:"How much do they deserve?",desc:"Be honest. Santa is watching. 👀",fields:[
+{id:"close",q:"How close are you?",type:"range",min:1,max:10,labels:["Not very close","Basically family"]},
+{id:"nice",q:"How nice have they been this year?",type:"range",min:0,max:10,labels:["Naughty","Angel"]},
+{id:"helpful",q:"How helpful have they been?",type:"range",min:0,max:10,labels:["Never helps","Always there"]},
+{id:"loyal",q:"How loyal have they been to you?",type:"range",min:0,max:10,labels:["Not loyal","Ride or die"]},
+{id:"annoying",q:"How annoying have they been?",type:"range",min:0,max:10,labels:["Not annoying","So annoying"]},
+{id:"effort",q:"Do they make an effort with you?",type:"radio",options:["Always","Sometimes","Rarely","Never"]}
+]},
+{title:"Get to know their vibe",desc:"Let's find a gift they will actually love.",fields:[
+{id:"interest",q:"What are they into?",type:"radio",options:["Gaming & tech","Fashion & style","Sport & fitness","Music","Beauty & skincare","Food & sweets","Books & creativity","A bit of everything"]},
+{id:"personality",q:"Which describes them best?",type:"radio",options:["Funny","Quiet & chilled","Outgoing","Sporty","Creative","Luxury lover","Hard to impress"]},
+{id:"giftstyle",q:"What kind of gift would they like most?",type:"radio",options:["Something useful","Something sentimental","Something impressive","An experience","A surprise"]},
+{id:"already",q:"Do they already have everything?",type:"radio",options:["Yes, impossible to shop for","Some things","No, lots of ideas"]}
+]},
+{title:"Set your Christmas budget",desc:"The calculator will recommend an amount without exceeding your limit.",fields:[
+{id:"budget",q:"What's your maximum budget? (R)",type:"range",min:100,max:10000,step:100,format:"currency"},
+{id:"spend",q:"How much are you comfortable spending?",type:"radio",options:["Keep it affordable","A fair amount","I'm happy to splash out"]},
+{id:"occasion",q:"What is the occasion?",type:"radio",options:["Christmas","Christmas and birthday","Just a little something"]}
+]},
+{title:"One last thing…",desc:"Let's make the recommendation feel right.",fields:[
+{id:"special",q:"How special should this present be?",type:"radio",options:["Small gesture","Thoughtful present","Make their day!"]},
+{id:"personal",q:"Would a personalised gift suit them?",type:"radio",options:["Yes","No","Maybe"]},
+{id:"notes",q:"Anything else we should know? (optional)",type:"text",placeholder:"Favourite team, colour, something they mentioned…"}
+]}
+];
+let current=0, answers={close:7,nice:7,helpful:7,loyal:7,annoying:3,budget:1500};
+const content=document.getElementById('stepContent');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const step=steps[current];document.getElementById('stepLabel').textContent=`Step ${current+1} of ${steps.length}`;
+ document.getElementById('bar').style.width=((current+1)/steps.length*100)+'%';
+ document.getElementById('back').disabled=current===0;document.getElementById('next').textContent=current===steps.length-1?'Calculate my gift 🎁':'Next →';
+ content.innerHTML=`<h2>${step.title}</h2><p class="sub">${step.desc}</p>`+step.fields.map(f=>{
+ let v=answers[f.id]??(f.type==='range'?f.min:'');
+ if(f.type==='text'||f.type==='number')return `<div class="field"><label for="${f.id}">${f.q}</label><input id="${f.id}" type="${f.type}" ${f.type==='number'?'min="0" max="120"':''} placeholder="${f.placeholder||''}" value="${esc(v)}"></div>`;
+ if(f.type==='range')return `<div class="field"><div class="range-line"><label for="${f.id}">${f.q}</label><span class="value" id="${f.id}Value">${f.format==='currency'?'R'+Number(v).toLocaleString('en-ZA'):v+'/10'}</span></div><input id="${f.id}" type="range" min="${f.min}" max="${f.max}" step="${f.step||1}" value="${v}"><div class="range-line"><small>${f.format==='currency'?'R100':f.labels[0]}</small><small>${f.format==='currency'?'R10,000':f.labels[1]}</small></div></div>`;
+ return `<div class="field"><span class="question">${f.q}</span><div class="choices">${f.options.map(o=>`<label class="choice"><input type="radio" name="${f.id}" value="${esc(o)}" ${v===o?'checked':''}>${o}</label>`).join('')}</div></div>`;
+ }).join('');
+ step.fields.forEach(f=>{const el=document.getElementById(f.id);if(el&&f.type==='range')el.addEventListener('input',()=>{answers[f.id]=Number(el.value);document.getElementById(f.id+'Value').textContent=f.format==='currency'?'R'+Number(el.value).toLocaleString('en-ZA'):el.value+'/10';});});
+ document.getElementById('error').textContent='';
+}
+function saveStep(){
+ for(const f of steps[current].fields){
+ const el=document.getElementById(f.id);
+ if(f.type==='radio'){const selected=document.querySelector(`input[name="${f.id}"]:checked`);if(selected)answers[f.id]=selected.value;}
+ else if(el){answers[f.id]=f.type==='range'||f.type==='number'?Number(el.value):el.value.trim();}
+ if(f.required&&!answers[f.id]){document.getElementById('error').textContent='Please enter their name before continuing.';return false;}
+ }return true;
+}
+document.getElementById('back').onclick=()=>{if(current>0){saveStep();current--;render();}};
+document.getElementById('next').onclick=()=>{if(!saveStep())return;if(current<steps.length-1){current++;render();}else showResult();};
+function showResult(){
+ document.getElementById('quiz').classList.add('hidden');const r=document.getElementById('results');r.classList.remove('hidden');
+ const a=answers, score=Math.max(0,Math.min(100,Math.round(a.close*3+a.nice*2.5+a.helpful*1.5+a.loyal*2-a.annoying*1.5)));
+ let multiplier=.25+a.close*.035+a.nice*.012+a.helpful*.008+a.loyal*.008-a.annoying*.008;
+ if(a.spend==='Keep it affordable')multiplier*=.75;if(a.spend==="I'm happy to splash out")multiplier*=1.12;
+ if(a.special==='Make their day!')multiplier*=1.08;if(a.special==='Small gesture')multiplier*=.8;
+ const amount=Math.min(a.budget,Math.max(50,Math.round(a.budget*Math.min(.9,Math.max(.12,multiplier))/10)*10));
+ const verdict=score>=85?'Christmas VIP 👑':score>=70?'Very gift-worthy 🎁':score>=50?'Deserves a lovely gift 🙂':score>=30?'Keep it modest 😅':'Stocking stuffer territory 💀';
+ const ideas={
+ 'Gaming & tech':['Gaming headset or accessories','LED room lights','Controller or desk accessories'],
+ 'Fashion & style':['Hoodie or cap','Jewellery or accessories','Sneakers accessories'],
+ 'Sport & fitness':['Team merchandise','Training accessories','Sports bag or water bottle'],
+ 'Music':['Headphones or speaker','Music merchandise','Concert or event tickets'],
+ 'Beauty & skincare':['Skincare gift set','Perfume','Self-care hamper'],
+ 'Food & sweets':['Custom snack hamper','Chocolate selection','Restaurant or café voucher'],
+ 'Books & creativity':['Book from a favourite genre','Art or craft kit','Personalised notebook'],
+ 'A bit of everything':['A personalised hamper','An experience voucher','Something linked to an inside joke']
+ };
+ const list=ideas[a.interest]||ideas['A bit of everything'];
+ r.innerHTML=`<div class="kicker">Your Christmas verdict</div><h2>${esc(a.name)}, this one's for you…</h2><div class="score">${score}<small style="font-size:19px">/100</small></div><h3>${verdict}</h3><p class="sub">Based on how close you are, how they've treated you and your answers.</p><div class="resultbox"><div class="kicker">Suggested gift budget</div><div class="amount">R${amount.toLocaleString('en-ZA')}</div><p style="margin:5px 0 0;color:#65736a">Your maximum budget was R${a.budget.toLocaleString('en-ZA')}.</p></div><div class="resultbox"><b>🎁 Gift ideas for ${esc(a.name)}</b><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags"><span class="tag">${esc(a.interest)}</span><span class="tag">${esc(a.personality||'Their vibe')}</span><span class="tag">${esc(a.giftstyle||'Gift style')}</span></div></div>${a.notes?`<p><b>Extra note:</b> ${esc(a.notes)}</p>`:''}<p class="sub">This is a fun guide, not a rule. Spend only what feels comfortable.</p><button class="btn primary" id="share" style="width:100%">Copy results</button><button class="btn secondary" id="again" style="width:100%;margin-top:10px">Calculate another gift</button>`;
+ document.getElementById('share').onclick=async()=>{let text=`🎄 Christmas Gift Calculator\nFor: ${a.name}\nDeserving score: ${score}/100 — ${verdict}\nSuggested budget: R${amount}\nGift ideas: ${list.join(', ')}`;try{await navigator.clipboard.writeText(text);document.getElementById('share').textContent='Copied! ✓';}catch(e){prompt('Copy your results:',text);}};
+ document.getElementById('again').onclick=()=>{current=0;answers={close:7,nice:7,helpful:7,loyal:7,annoying:3,budget:1500};r.classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render();};
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
